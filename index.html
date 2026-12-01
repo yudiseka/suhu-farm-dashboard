@@ -836,6 +836,13 @@
           if (weatherPayload && weatherPayload.raw) renderDashboard(weatherPayload);
         }
 
+        // Simpan ke global state supaya view lain (termasuk Peta 3D yang
+        // lazy-loaded) bisa memakainya setelah load selesai.
+        if (typeof state === 'object' && state !== null) {
+          if (typeof window.state !== 'object' || window.state === null) window.state = {};
+          Object.assign(window.state, state);
+        }
+
         // Layout peta 3D (pencatatan spasial Tahap 1)
         if (state.layout && window.Peta3D) {
           Peta3D.setLayout(state);
@@ -1818,11 +1825,27 @@
       if (viewName === 'peta') {
         dashView.classList.add('hidden');
         petaView.classList.remove('hidden');
-        loadPeta3D().then(() => {
+        loadPeta3D().then(async () => {
           if (!window.Peta3D) return;
           Peta3D.init();
           Peta3D.onShow();
-          if (window.state && state.layout) Peta3D.setLayout(state);
+          // Pastikan layout terbaru dari server, bukan state lokal yang
+          // mungkin belum tersinkronisasi saat halaman baru di-refresh.
+          try {
+            const res = await fetch('/api/state?t=' + Date.now(), { cache: 'no-store' });
+            if (res.ok) {
+              const json = await res.json();
+              if (json && json.state && json.state.layout) {
+                if (typeof window.state !== 'object' || window.state === null) window.state = {};
+                Object.assign(window.state, json.state);
+                Peta3D.setLayout(json.state);
+                const pc = document.getElementById('petaPlotCount');
+                if (pc) pc.textContent = `(${((json.state.layout.plots) || []).length})`;
+                return;
+              }
+            }
+          } catch (e) { /* pakai cache lokal di bawah */ }
+          if (window.state && window.state.layout) Peta3D.setLayout(window.state);
         }).catch(err => console.error(err));
       } else {
         petaView.classList.add('hidden');
