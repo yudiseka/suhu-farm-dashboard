@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T07:52:31.663Z",
-  "updatedBy": "verifikasi",
+  "updatedAt": "2026-12-01T08:31:51.710Z",
+  "updatedBy": "dashboard",
   "farm": {
     "name": "Rencang Farm",
     "coords": {
@@ -248,9 +248,78 @@
   },
   "layout": {
     "version": 1,
-    "updatedAt": null,
+    "updatedAt": "2026-12-01T08:31:51.709Z",
     "updatedBy": "dashboard",
-    "plots": [],
+    "plots": [
+      {
+        "id": "plot-1796113864570-umpw",
+        "name": "Kolam A1",
+        "shape": "lingkaran",
+        "line": "ikan",
+        "status": "rencana",
+        "color": null,
+        "verified": false,
+        "width": 1,
+        "depth": 1,
+        "height": 0.3,
+        "points": [
+          {
+            "x": 0.5,
+            "z": 5.5
+          },
+          {
+            "x": 1.5,
+            "z": 5.5
+          },
+          {
+            "x": 1.5,
+            "z": 6.5
+          },
+          {
+            "x": 0.5,
+            "z": 6.5
+          }
+        ],
+        "note": "",
+        "plan": "",
+        "structure": "",
+        "createdAt": "2026-12-01T08:31:04.570Z"
+      },
+      {
+        "id": "plot-1796113887914-625u",
+        "name": "Kolam A2",
+        "shape": "lingkaran",
+        "line": "ikan",
+        "status": "rencana",
+        "color": null,
+        "verified": false,
+        "width": 1,
+        "depth": 1,
+        "height": 0.3,
+        "points": [
+          {
+            "x": 0.46,
+            "z": 4.18
+          },
+          {
+            "x": 1.46,
+            "z": 4.18
+          },
+          {
+            "x": 1.46,
+            "z": 5.18
+          },
+          {
+            "x": 0.46,
+            "z": 5.18
+          }
+        ],
+        "note": "",
+        "plan": "",
+        "structure": "",
+        "createdAt": "2026-12-01T08:31:27.914Z"
+      }
+    ],
     "notes": "",
     "source": "rencana_belum_diukur"
   },
@@ -351,6 +420,12 @@
     }
   ],
   "history": [
+    {
+      "taskId": "*",
+      "action": "layout_save:2",
+      "by": "dashboard",
+      "at": "2026-12-01T08:31:51.710Z"
+    },
     {
       "taskId": "*",
       "action": "offsets",
