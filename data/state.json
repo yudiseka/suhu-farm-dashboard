@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T08:50:34.688Z",
+  "updatedAt": "2026-12-01T08:54:11.416Z",
   "updatedBy": "dashboard",
   "farm": {
     "name": "Rencang Farm",
@@ -248,7 +248,7 @@
   },
   "layout": {
     "version": 1,
-    "updatedAt": "2026-12-01T08:50:34.688Z",
+    "updatedAt": "2026-12-01T08:54:11.416Z",
     "updatedBy": "dashboard",
     "plots": [
       {
@@ -386,6 +386,40 @@
         "plan": "",
         "structure": "",
         "createdAt": "2026-12-01T08:46:25.526Z"
+      },
+      {
+        "id": "plot-1796115143790-l7by",
+        "name": "Ubi A2",
+        "shape": "petak",
+        "line": "tanaman",
+        "status": "rencana",
+        "color": null,
+        "verified": false,
+        "width": 1,
+        "depth": 1,
+        "height": 0.3,
+        "points": [
+          {
+            "x": 6.35,
+            "z": 12.07
+          },
+          {
+            "x": 7.35,
+            "z": 12.07
+          },
+          {
+            "x": 7.35,
+            "z": 13.07
+          },
+          {
+            "x": 6.35,
+            "z": 13.07
+          }
+        ],
+        "note": "",
+        "plan": "",
+        "structure": "",
+        "createdAt": "2026-12-01T08:52:23.790Z"
       }
     ],
     "notes": "",
@@ -488,6 +522,12 @@
     }
   ],
   "history": [
+    {
+      "taskId": "*",
+      "action": "layout_save:5",
+      "by": "dashboard",
+      "at": "2026-12-01T08:54:11.416Z"
+    },
     {
       "taskId": "*",
       "action": "layout_save:4",
