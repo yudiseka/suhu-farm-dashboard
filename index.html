@@ -8,35 +8,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS: di-compile jadi file statis (30 KB vs 407 KB Play CDN) -->
+  <link rel="stylesheet" href="/assets/app.css" />
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Engine aturan peringatan (ruleset dari backend data/state.json) -->
   <script src="/lib/alert-rules.js"></script>
   <!-- Three.js + OrbitControls + peta3d DIMUAT SESUAI PERLU (lazy) saat menu Peta Lahan 3D dibuka.
        Ini menghemat ~640 KB di halaman dashboard normal. -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            mintCanvas: '#E2F8F9',
-            tealActive: '#D3F4F6',
-            tealBrand: '#0D9488',
-            cyanAccent: '#06B6D4',
-          },
-          boxShadow: {
-            card: '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',
-            cardHover: '0 10px 25px -5px rgba(13, 148, 136, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.04)',
-          },
-        },
-      },
-    };
-  </script>
   <style>
     body {
       background-color: #E2F8F9;
