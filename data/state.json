@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T08:54:42.667Z",
+  "updatedAt": "2026-12-01T09:02:47.377Z",
   "updatedBy": "dashboard",
   "farm": {
     "name": "Rencang Farm",
@@ -248,7 +248,7 @@
   },
   "layout": {
     "version": 1,
-    "updatedAt": "2026-12-01T08:54:42.667Z",
+    "updatedAt": "2026-12-01T09:02:47.377Z",
     "updatedBy": "dashboard",
     "plots": [
       {
@@ -420,6 +420,40 @@
         "plan": "",
         "structure": "",
         "createdAt": "2026-12-01T08:52:23.790Z"
+      },
+      {
+        "id": "plot-1796115713456-ouy9",
+        "name": "Kandang A2",
+        "shape": "kandang",
+        "line": "ternak",
+        "status": "aktif",
+        "color": null,
+        "verified": true,
+        "width": 1.5,
+        "depth": 0.8,
+        "height": 1.3,
+        "points": [
+          {
+            "x": 7.5,
+            "z": 12.25
+          },
+          {
+            "x": 9,
+            "z": 12.25
+          },
+          {
+            "x": 9,
+            "z": 13.05
+          },
+          {
+            "x": 7.5,
+            "z": 13.05
+          }
+        ],
+        "note": "Ayam Dewasa",
+        "plan": "",
+        "structure": "",
+        "createdAt": "2026-12-01T09:01:53.456Z"
       }
     ],
     "notes": "",
@@ -522,6 +556,12 @@
     }
   ],
   "history": [
+    {
+      "taskId": "*",
+      "action": "layout_save:6",
+      "by": "dashboard",
+      "at": "2026-12-01T09:02:47.377Z"
+    },
     {
       "taskId": "*",
       "action": "layout_save:5",
