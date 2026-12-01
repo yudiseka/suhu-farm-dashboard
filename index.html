@@ -14,6 +14,10 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Engine aturan peringatan (ruleset dari backend data/state.json) -->
   <script src="/lib/alert-rules.js"></script>
+  <!-- Three.js + OrbitControls (lokal, untuk pemetaan lahan 3D — Tahap 1 pencatatan spasial) -->
+  <script src="/lib/vendor/three.min.js"></script>
+  <script src="/lib/vendor/OrbitControls.js"></script>
+  <script src="/lib/peta3d.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -149,6 +153,13 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
             </svg>
             <span>Lahan Ubi Jalar</span>
+          </button>
+
+          <button onclick="switchMainView('peta', this)" id="navPetaBtn" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+            <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+            <span>Peta Lahan 3D</span>
           </button>
 
           <button onclick="switchMainView('calendar', this)" id="navCalendarBtn" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
@@ -586,10 +597,146 @@
         </div>
       </div> <!-- End of calendarView -->
 
+      <!-- VIEW 3: PETA LAHAN 3D (Pencatatan spasial — Tahap 1) -->
+      <div id="petaView" class="hidden space-y-4 pb-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">PETA LAHAN 3D</h2>
+              <span id="petaSourcePill" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Sumber: rencana, belum diukur</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Susun layout, bentuk, dan struktur lahan dalam tampilan 3D. <strong>Belum tersambung sensor</strong> — ini pencatatan spasial Tahap 1. Koordinat & luas masih rencana sampai diukur lapangan.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="Peta3D.resetView()" class="bg-white hover:bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 transition">Reset Tampilan</button>
+            <button id="petaSaveBtn" onclick="Peta3D.save()" class="bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white px-4 py-2.5 rounded-2xl shadow-md shadow-teal-600/20 text-xs sm:text-sm font-bold transition cursor-pointer">Tersimpan</button>
+          </div>
+        </div>
+
+        <!-- Peringatan data belum terverifikasi -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <div class="text-xs text-amber-800 leading-relaxed">
+            <strong>Data awal = rencana, bukan ukuran.</strong> Sebelum dipakai untuk keputusan lapangan, ukur jarak & luas tiap plot (rollet/GPS), lalu centang "Terverifikasi". Jangan pakai angka ini untuk menjanjikan hasil panen.
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <!-- Panel kiri: alat + daftar plot -->
+          <div class="lg:col-span-1 space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-card border border-white space-y-3">
+              <h4 class="font-bold text-slate-900 text-sm">Alat</h4>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="Peta3D.setMode('select')" data-mode="select" class="peta-mode-btn bg-teal-600 text-white py-2 rounded-xl text-[11px] font-semibold transition">Pilih</button>
+                <button onclick="Peta3D.setMode('add')" data-mode="add" class="peta-mode-btn bg-slate-100 text-slate-700 py-2 rounded-xl text-[11px] font-semibold transition">Tambah</button>
+                <button onclick="Peta3D.setMode('move')" data-mode="move" class="peta-mode-btn bg-slate-100 text-slate-700 py-2 rounded-xl text-[11px] font-semibold transition">Pindah</button>
+              </div>
+              <p id="petaHint" class="text-[10px] text-slate-500 leading-relaxed">Klik plot untuk memilih. Klik dua kali untuk mengedit.</p>
+
+              <div class="border-t border-slate-100 pt-3 space-y-2">
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Bentuk</label>
+                  <select id="petaInputBentuk" onchange="Peta3D.addShape(this.value)" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+                    <option value="petak">Petak / bedengan</option>
+                    <option value="kolam">Kolam (oval)</option>
+                    <option value="lingkaran">Lingkaran</option>
+                    <option value="kandang">Kandang</option>
+                    <option value="jalur">Jalur / jalan</option>
+                    <option value="polygon">Poligon bebas</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Nama plot</label>
+                  <input id="petaInputNama" type="text" placeholder="Mis. Kebun Ubi Blok A" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-400" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Lebar (m)</label><input id="petaInputLebar" type="number" value="10" min="0.5" step="0.5" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-400" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Panjang (m)</label><input id="petaInputPanjang" type="number" value="10" min="0.5" step="0.5" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-400" /></div>
+                </div>
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Lini usaha</label>
+                  <select id="petaInputLini" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+                    <option value="tanaman">Tanaman</option>
+                    <option value="ternak">Ternak</option>
+                    <option value="ikan">Ikan</option>
+                    <option value="infrastruktur">Infrastruktur</option>
+                    <option value="lain">Lainnya</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-card border border-white">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-bold text-slate-900 text-sm">Plot <span id="petaPlotCount" class="text-teal-600">(0)</span></h4>
+                <button onclick="Peta3D.deleteSelected()" class="text-[10px] font-semibold text-red-600 hover:text-red-800">Hapus plot</button>
+              </div>
+              <div id="petaPlotList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Panel kanan: kanvas 3D -->
+          <div class="lg:col-span-3 space-y-4">
+            <div class="bg-white rounded-2xl p-3 shadow-card border border-white">
+              <div id="peta3dCanvas" class="w-full h-[380px] sm:h-[480px] rounded-xl overflow-hidden bg-[#eaf6f7]"></div>
+              <div id="petaStats" class="px-2 pt-3"></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-card border border-white">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-bold text-slate-900 text-sm">Detail plot terpilih</h4>
+                <button onclick="Peta3D.openEditor()" class="text-[11px] font-semibold text-teal-700 hover:text-teal-900">✎ Edit</button>
+              </div>
+              <div id="petaSelectedInfo" class="text-xs"><span class="text-slate-400">Klik plot di kanvas untuk memilih.</span></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-card border border-white">
+              <h4 class="font-bold text-slate-900 text-sm mb-2">Status sumber data</h4>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="Peta3D.setSource('rencana_belum_diukur')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">Rencana (belum diukur)</button>
+                <button onclick="Peta3D.setSource('diukur_lapangan')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">Sudah diukur lapangan</button>
+                <span class="text-[10px] text-slate-500">Ubah hanya setelah koordinat & luas dicek di lapangan.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End of petaView -->
+
     </main>
   </div>
 
 
+
+  <!-- Edit Plot Modal (Peta Lahan 3D) -->
+  <div id="editPlotModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-teal-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900">Edit Plot</h3>
+        <button onclick="Peta3D.closeEditor()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <input type="hidden" id="editPlotId" />
+      <div class="grid grid-cols-2 gap-3 mt-4">
+        <div class="col-span-2"><label class="text-[10px] font-semibold text-slate-500 uppercase">Nama plot</label><input id="editNama" type="text" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400" /></div>
+        <div><label class="text-[10px] font-semibold text-slate-500 uppercase">Bentuk</label><select id="editBentuk" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 bg-white"><option value="petak">Petak</option><option value="kolam">Kolam</option><option value="lingkaran">Lingkaran</option><option value="kandang">Kandang</option><option value="jalur">Jalur</option><option value="polygon">Poligon</option></select></div>
+        <div><label class="text-[10px] font-semibold text-slate-500 uppercase">Lini</label><select id="editLini" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 bg-white"><option value="tanaman">Tanaman</option><option value="ternak">Ternak</option><option value="ikan">Ikan</option><option value="infrastruktur">Infrastruktur</option><option value="lain">Lain</option></select></div>
+        <div><label class="text-[10px] font-semibold text-slate-500 uppercase">Status</label><select id="editStatus" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 bg-white"><option value="rencana">Rencana</option><option value="aktif">Aktif</option><option value="selesai">Selesai</option><option value="tidak_aktif">Tidak aktif</option></select></div>
+        <div><label class="text-[10px] font-semibold text-slate-500 uppercase">Tinggi (m)</label><input id="editTinggi" type="number" step="0.1" min="0" value="0.3" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400" /></div>
+        <div><label class="text-[10px] font-semibold text-slate-500 uppercase">Lebar (m)</label><input id="editLebar" type="number" step="0.5" min="0.5" value="10" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400" /></div>
+        <div><label class="text-[10px] font-semibold text-slate-500 uppercase">Panjang (m)</label><input id="editPanjang" type="number" step="0.5" min="0.5" value="10" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400" /></div>
+        <div class="col-span-2"><label class="text-[10px] font-semibold text-slate-500 uppercase">Struktur / bangunan</label><input id="editStruktur" type="text" placeholder="Mis. bedengan 3 baris, talang air, naungan paranet" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400" /></div>
+        <div class="col-span-2"><label class="text-[10px] font-semibold text-slate-500 uppercase">Rencana kerja</label><textarea id="editRencana" rows="2" placeholder="Mis. tanam ubi bulan depan, pupuk hari ke-14" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea></div>
+        <div class="col-span-2"><label class="text-[10px] font-semibold text-slate-500 uppercase">Catatan</label><textarea id="editCatatan" rows="2" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea></div>
+        <label class="col-span-2 flex items-center gap-2 text-xs text-slate-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 cursor-pointer">
+          <input id="editVerified" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          <span>Terverifikasi — koordinat & luas sudah diukur di lapangan</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-100">
+        <button onclick="Peta3D.closeEditor()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+        <button onclick="Peta3D.saveEditor()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700">Simpan Plot</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Calibration & Formula Explanation Modal -->
   <div id="calibrationModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
@@ -766,13 +913,20 @@
         if (state.offsets) {
           offsets = { ...DEFAULT_OFFSETS, ...state.offsets };
           try { localStorage.setItem('rencang_farm_offsets', JSON.stringify(offsets)); } catch (e) { /* ignore */ }
-          if (weatherPayload) renderDashboard(weatherPayload);
+          if (weatherPayload && weatherPayload.raw) renderDashboard(weatherPayload);
+        }
+
+        // Layout peta 3D (pencatatan spasial Tahap 1)
+        if (state.layout && window.Peta3D) {
+          Peta3D.setLayout(state);
+          const pc = document.getElementById('petaPlotCount');
+          if (pc) pc.textContent = `(${(state.layout.plots || []).length})`;
         }
 
         // Ruleset peringatan dari backend — sumber kebenaran untuk rekomendasi
         if (state.alertRules && window.RencangAlertRules) {
           backendAlertRules = window.RencangAlertRules.normalizeAlertRules(state.alertRules);
-          if (weatherPayload) renderDashboard(weatherPayload);
+          if (weatherPayload && weatherPayload.raw) renderDashboard(weatherPayload);
         }
 
         stateSync.online = true;
@@ -1814,6 +1968,7 @@
       currentMainView = viewName;
       const dashView = document.getElementById('dashboardView');
       const calView = document.getElementById('calendarView');
+      const petaView = document.getElementById('petaView');
 
       // Update active button style
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1827,10 +1982,17 @@
 
       if (viewName === 'calendar') {
         dashView.classList.add('hidden');
+        petaView.classList.add('hidden');
         calView.classList.remove('hidden');
         renderKalender();
+      } else if (viewName === 'peta') {
+        dashView.classList.add('hidden');
+        calView.classList.add('hidden');
+        petaView.classList.remove('hidden');
+        if (window.Peta3D) Peta3D.onShow();
       } else {
         calView.classList.add('hidden');
+        petaView.classList.add('hidden');
         dashView.classList.remove('hidden');
       }
 
@@ -1978,7 +2140,8 @@
       startClocksAndAutoSync();
       fetchBanjarasriWeather(false);
       fetchBmkgAll(false);
-      await handleClaimLink();
+      // handleClaimLink sudah dihapus bersama fitur klaim kunci lama.
+      // Panggil sync state langsung agar inisialisasi tidak berhenti karena ReferenceError.
       syncStateFromApi();
       setInterval(syncStateFromApi, 5 * 60 * 1000);
     });

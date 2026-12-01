@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const { readState, writeState } = require('../lib/store');
 const { normalizeAlertRules } = require('../lib/alert-rules');
+const { normalizeLayout, normalizePlot, areaOf } = require('../lib/layout');
 
 const ZONES = ['Kandang Ayam', 'Kolam Ikan', 'Lahan Ubi Jalar', 'Umum'];
 const TYPES = ['rutin', 'kondisional', 'sekali'];
@@ -225,6 +226,68 @@ module.exports = async function handler(req, res) {
         state.offsets = next;
         logHistory(state, '*', 'offsets', by);
         result = { offsets: next };
+        break;
+      }
+      case 'layout.save': {
+        // Simpan seluruh layout (dipakai editor setelah drag/sunting).
+        const incoming = normalizeLayout(body.layout || {});
+        incoming.updatedAt = new Date().toISOString();
+        incoming.updatedBy = by;
+        state.layout = incoming;
+        logHistory(state, '*', `layout_save:${incoming.plots.length}`, by);
+        result = { layout: incoming };
+        break;
+      }
+      case 'layout.plot_add': {
+        const layout = normalizeLayout(state.layout);
+        const plot = normalizePlot(body.plot);
+        if (!plot) return send(res, 400, { ok: false, error: 'Nama plot wajib diisi' });
+        layout.plots.push(plot);
+        layout.updatedAt = new Date().toISOString();
+        layout.updatedBy = by;
+        state.layout = layout;
+        logHistory(state, plot.id, 'layout_plot_add', by);
+        result = { plot, area: areaOf(plot) };
+        break;
+      }
+      case 'layout.plot_update': {
+        const layout = normalizeLayout(state.layout);
+        const idx = layout.plots.findIndex((p) => p.id === body.id);
+        if (idx === -1) return send(res, 404, { ok: false, error: `Plot ${body.id} tidak ditemukan` });
+        const merged = normalizePlot({ ...layout.plots[idx], ...(body.patch || {}) });
+        if (!merged) return send(res, 400, { ok: false, error: 'Nama plot wajib diisi' });
+        merged.id = layout.plots[idx].id; // id tidak boleh berubah
+        layout.plots[idx] = merged;
+        layout.updatedAt = new Date().toISOString();
+        layout.updatedBy = by;
+        state.layout = layout;
+        logHistory(state, merged.id, 'layout_plot_update', by);
+        result = { plot: merged, area: areaOf(merged) };
+        break;
+      }
+      case 'layout.plot_delete': {
+        const layout = normalizeLayout(state.layout);
+        const idx = layout.plots.findIndex((p) => p.id === body.id);
+        if (idx === -1) return send(res, 404, { ok: false, error: `Plot ${body.id} tidak ditemukan` });
+        const [removed] = layout.plots.splice(idx, 1);
+        layout.updatedAt = new Date().toISOString();
+        layout.updatedBy = by;
+        state.layout = layout;
+        logHistory(state, removed.id, 'layout_plot_delete', by);
+        result = { deleted: removed.id };
+        break;
+      }
+      case 'layout.source': {
+        const layout = normalizeLayout(state.layout);
+        if (!['rencana_belum_diukur', 'diukur_lapangan'].includes(body.source)) {
+          return send(res, 400, { ok: false, error: 'source tidak dikenal' });
+        }
+        layout.source = body.source;
+        layout.updatedAt = new Date().toISOString();
+        layout.updatedBy = by;
+        state.layout = layout;
+        logHistory(state, '*', `layout_source:${layout.source}`, by);
+        result = { source: layout.source };
         break;
       }
       default:
