@@ -14,10 +14,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Engine aturan peringatan (ruleset dari backend data/state.json) -->
   <script src="/lib/alert-rules.js"></script>
-  <!-- Three.js + OrbitControls (lokal, untuk pemetaan lahan 3D — Tahap 1 pencatatan spasial) -->
-  <script src="/lib/vendor/three.min.js"></script>
-  <script src="/lib/vendor/OrbitControls.js"></script>
-  <script src="/lib/peta3d.js"></script>
+  <!-- Three.js + OrbitControls + peta3d DIMUAT SESUAI PERLU (lazy) saat menu Peta Lahan 3D dibuka.
+       Ini menghemat ~640 KB di halaman dashboard normal. -->
   <script>
     tailwind.config = {
       theme: {
@@ -160,13 +158,6 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
             </svg>
             <span>Peta Lahan 3D</span>
-          </button>
-
-          <button onclick="switchMainView('calendar', this)" id="navCalendarBtn" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
-            <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span>Kalender Siraman & Pupuk</span>
           </button>
 
           <button onclick="openCalibrationModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
@@ -534,68 +525,6 @@
       </section>
 
       </div> <!-- End of dashboardView -->
-
-      <!-- VIEW 2: KALENDER SIRAMAN & PUPUK (dari prakiraan hujan BMKG) -->
-      <div id="calendarView" class="hidden space-y-6 pb-8">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">KALENDER SIRAMAN & PUPUK</h2>
-              <span id="calStatusPill" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Memuat data BMKG...</span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1">
-              Jadwal 3 hari ke depan untuk Lahan Ubi Jalar &amp; Kolam Ikan, dihitung otomatis dari prakiraan hujan BMKG Banjarasri. Tanpa sensor.
-            </p>
-          </div>
-          <button onclick="fetchBmkgAll(true)" class="bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white px-4 py-2.5 rounded-2xl shadow-md shadow-teal-600/20 text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span>Perbarui Prakiraan</span>
-          </button>
-        </div>
-
-        <!-- Ringkasan aksi -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl p-4 shadow-card border border-white">
-            <span class="text-xs font-semibold text-slate-500">Hari Tanpa Hujan</span>
-            <div class="mt-1.5 flex items-baseline justify-between">
-              <span id="calDryDays" class="text-2xl sm:text-3xl font-extrabold text-slate-900">–</span>
-              <span class="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">Siram &amp; pupuk</span>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 shadow-card border border-white">
-            <span class="text-xs font-semibold text-slate-500">Hari Hujan</span>
-            <div class="mt-1.5 flex items-baseline justify-between">
-              <span id="calWetDays" class="text-2xl sm:text-3xl font-extrabold text-blue-600">–</span>
-              <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">Tunda siram</span>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 shadow-card border border-white">
-            <span class="text-xs font-semibold text-slate-500">Total Prakiraan Hujan</span>
-            <div class="mt-1.5 flex items-baseline justify-between">
-              <span id="calTotalRain" class="text-2xl sm:text-3xl font-extrabold text-slate-900">–</span>
-              <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">mm / 3 hari</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Grid kalender 3 hari -->
-        <div id="calGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="text-xs text-slate-500">Memuat kalender dari prakiraan BMKG...</div>
-        </div>
-
-        <!-- Catatan aturan -->
-        <div class="bg-white rounded-2xl p-5 shadow-card border border-white">
-          <h4 class="font-bold text-slate-900 text-sm mb-2">Aturan kalender (dapat diverifikasi lapangan)</h4>
-          <ul class="text-xs text-slate-600 space-y-1.5 leading-relaxed">
-            <li>• <strong>Hujan &gt; 0 mm</strong> pada hari itu → <strong>tunda penyiraman &amp; pemupukan ubi</strong>; kurangi pakan ikan &amp; cek drainase kolam.</li>
-            <li>• <strong>Tanpa hujan (0 mm)</strong> → siram bedengan ubi sore hari (16.00–17.00 WIB); pupuk setelah siram.</li>
-            <li>• <strong>Suhu &gt; 33°C</strong> → naungi kolam, cek aerasi &amp; air minum ayam.</li>
-            <li>• Prakiraan berubah tiap 3 jam. Kalender ini <strong>bukan janji hasil panen</strong>, hanya penanda jadwal kerja lapangan.</li>
-          </ul>
-        </div>
-      </div> <!-- End of calendarView -->
 
       <!-- VIEW 3: PETA LAHAN 3D (Pencatatan spasial — Tahap 1) -->
       <div id="petaView" class="hidden space-y-4 pb-8">
@@ -1273,7 +1202,6 @@
         nextBmkgForecastAt = Date.now() + BMKG_FORECAST_REFRESH_MS;
         renderBmkgForecast();
         renderBmkgStatus();
-        renderKalender();
       }
     }
 
@@ -1336,108 +1264,6 @@
     }
 
     // =========================================================================
-    // 4c. KALENDER SIRAMAN & PUPUK — turunan dari prakiraan hujan BMKG.
-    //     Tanpa sensor. Bukan janji panen, hanya penanda jadwal kerja lapangan.
-    // =========================================================================
-    const HARI_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-    const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
-    function tanggalKalender(analysisDate, offsetHari) {
-      if (!analysisDate) return null;
-      const d = new Date(analysisDate);
-      if (isNaN(d.getTime())) return null;
-      d.setDate(d.getDate() + offsetHari);
-      return `${HARI_ID[d.getDay()]}, ${d.getDate()} ${BULAN_ID[d.getMonth()]}`;
-    }
-
-    function renderKalender() {
-      const grid = document.getElementById('calGrid');
-      const pill = document.getElementById('calStatusPill');
-      if (!grid) return;
-
-      const f = bmkgPayload && bmkgPayload.forecast;
-      if (!f || !Array.isArray(f.days) || !f.days.length) {
-        grid.innerHTML = '<div class="text-xs text-slate-500">Kalender belum tersedia — prakiraan BMKG offline.</div>';
-        if (pill) { pill.textContent = 'BMKG Offline'; pill.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200'; }
-        ['calDryDays','calWetDays','calTotalRain'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '–'; });
-        return;
-      }
-
-      // Agregat per hari: total hujan (mm), suhu maks (°C), deskripsi dominan.
-      const ringkasan = f.days.map((day, i) => {
-        const periods = day.periods || [];
-        const totalRain = periods.reduce((a, p) => a + (Number(p.tp) || 0), 0);
-        const temps = periods.map(p => p.t).filter(v => v !== null && v !== undefined);
-        const maxT = temps.length ? Math.max(...temps) : null;
-        const rainy = periods.filter(p => Number(p.tp) > 0).length;
-        const desc = periods.find(p => Number(p.tp) > 0 && p.desc)?.desc || periods[0]?.desc || '-';
-        return {
-          idx: i,
-          label: tanggalKalender(f.analysisDate, i) || `Hari ${i + 1}`,
-          totalRain: Number(totalRain.toFixed(1)),
-          maxT,
-          rainyPeriods: rainy,
-          desc,
-          wet: totalRain > 0
-        };
-      });
-
-      const wetDays = ringkasan.filter(d => d.wet).length;
-      const dryDays = ringkasan.length - wetDays;
-      const totalAll = Number(ringkasan.reduce((a, d) => a + d.totalRain, 0).toFixed(1));
-      const elDry = document.getElementById('calDryDays');
-      const elWet = document.getElementById('calWetDays');
-      const elTotal = document.getElementById('calTotalRain');
-      if (elDry) elDry.textContent = dryDays;
-      if (elWet) elWet.textContent = wetDays;
-      if (elTotal) elTotal.textContent = totalAll.toFixed(1);
-
-      if (pill) {
-        pill.textContent = f.analysisDate ? `Analisis BMKG ${f.analysisDate.slice(0, 10)}` : 'Berdasarkan BMKG';
-        pill.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
-      }
-
-      grid.innerHTML = ringkasan.map(d => {
-        const cardCls = d.wet
-          ? 'border-blue-200 bg-blue-50/50'
-          : 'border-teal-100 bg-teal-50/40';
-        const badgeCls = d.wet
-          ? 'bg-blue-600 text-white'
-          : 'bg-teal-600 text-white';
-        const badgeText = d.wet ? 'TUNDA SIRAM & PUPUK' : 'SIRAM + PUPUK SORE';
-
-        // Tindakan nyata per lini, dari data yang sama (tanpa sensor).
-        const aksiUbi = d.wet
-          ? 'Lahan ubi: jangan siram/pupuk hari ini — hujan cukup. Cek drainase bedengan.'
-          : 'Lahan ubi: siram bedengan 16.00–17.00 WIB, lalu pupuk setelah siram.';
-        const aksiIkan = d.wet
-          ? 'Kolam: kurangi pelet 30%, cek level air & drainase (hujan).'
-          : 'Kolam: pakan normal, cek aerasi' + (d.maxT !== null && d.maxT > 33 ? ' ekstra (suhu > 33°C).' : '.');
-        const detailSuhu = d.maxT !== null ? `maks ${d.maxT}°C` : 'suhu –';
-
-        return `
-          <div class="rounded-2xl p-5 border ${cardCls} shadow-card">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div>
-                <h5 class="text-sm font-extrabold text-slate-900">${d.label}</h5>
-                <p class="text-[11px] text-slate-500 mt-0.5">${d.desc} • ${detailSuhu}</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${badgeCls}">${badgeText}</span>
-            </div>
-            <div class="flex items-baseline gap-1.5 mb-3">
-              <span class="text-2xl font-extrabold ${d.wet ? 'text-blue-700' : 'text-teal-700'}">${d.totalRain.toFixed(1)}</span>
-              <span class="text-[11px] font-semibold text-slate-500">mm hujan • ${d.rainyPeriods} periode hujan</span>
-            </div>
-            <ul class="text-[11px] text-slate-700 space-y-1.5 leading-relaxed">
-              <li>🍠 ${aksiUbi}</li>
-              <li>🐟 ${aksiIkan}</li>
-            </ul>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
     // 5. RENDER KPI, GRAFIK, PETA SKEMA & PERINGATAN OTOMATIS
     // =========================================================================
     function renderDashboard(payload) {
@@ -1496,9 +1322,6 @@
 
       // Render Peringatan & Rekomendasi Otomatis
       renderAutomatedAlerts(cur, nowCalc);
-
-      // Perbarui kalender siraman & pupuk dari prakiraan BMKG terbaru
-      renderKalender();
 
       // Update timestamp sinkronisasi terakhir
       const nowTime = new Date();
@@ -1975,10 +1798,31 @@
       detailBox.innerHTML = explanations[zoneKey] || explanations.banjarasri;
     }
 
+    // Lazy-load engine 3D hanya saat menu Peta Lahan 3D dibuka.
+    // Dashboard biasa tidak pernah mengunduh ~640 KB Three.js.
+    let petaLoading = null;
+    function loadPeta3D() {
+      if (window.Peta3D) return Promise.resolve(true);
+      if (petaLoading) return petaLoading;
+      petaLoading = new Promise((resolve, reject) => {
+        const order = ['/lib/vendor/three.min.js', '/lib/vendor/OrbitControls.js', '/lib/peta3d.js'];
+        let i = 0;
+        const next = () => {
+          if (i >= order.length) { resolve(true); return; }
+          const s = document.createElement('script');
+          s.src = order[i++];
+          s.onload = next;
+          s.onerror = () => reject(new Error('Gagal memuat ' + s.src));
+          document.head.appendChild(s);
+        };
+        next();
+      });
+      return petaLoading;
+    }
+
     function switchMainView(viewName, btnEl) {
       currentMainView = viewName;
       const dashView = document.getElementById('dashboardView');
-      const calView = document.getElementById('calendarView');
       const petaView = document.getElementById('petaView');
 
       // Update active button style
@@ -1991,18 +1835,16 @@
         btnEl.classList.add('bg-[#D3F4F6]', 'text-teal-900', 'font-semibold');
       }
 
-      if (viewName === 'calendar') {
+      if (viewName === 'peta') {
         dashView.classList.add('hidden');
-        petaView.classList.add('hidden');
-        calView.classList.remove('hidden');
-        renderKalender();
-      } else if (viewName === 'peta') {
-        dashView.classList.add('hidden');
-        calView.classList.add('hidden');
         petaView.classList.remove('hidden');
-        if (window.Peta3D) Peta3D.onShow();
+        loadPeta3D().then(() => {
+          if (!window.Peta3D) return;
+          Peta3D.init();
+          Peta3D.onShow();
+          if (window.state && state.layout) Peta3D.setLayout(state);
+        }).catch(err => console.error(err));
       } else {
-        calView.classList.add('hidden');
         petaView.classList.add('hidden');
         dashView.classList.remove('hidden');
       }
@@ -2013,7 +1855,6 @@
     }
 
     function selectNav(zone, btnEl) {
-      // Pastikan kembali ke tampilan dashboard utama jika sedang di tab Kalender
       switchMainView('dashboard', btnEl);
 
       // Highlight matching KPI card & filter chart
