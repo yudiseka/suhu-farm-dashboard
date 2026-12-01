@@ -5,11 +5,6 @@
   "description": "Dashboard suhu mikroiklim Rencang Farm + API state tugas",
   "engines": { "node": ">=20" },
   "scripts": {
-    "dev": "node scripts/dev-server.js",
-    "build": "tailwindcss -i ./styles.css -o ./assets/app.css --minify",
-    "postinstall": "npm run build"
-  },
-  "devDependencies": {
-    "tailwindcss": "3.4.17"
+    "dev": "node scripts/dev-server.js"
   }
 }
