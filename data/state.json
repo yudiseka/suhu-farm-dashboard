@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T08:48:18.474Z",
+  "updatedAt": "2026-12-01T08:50:34.688Z",
   "updatedBy": "dashboard",
   "farm": {
     "name": "Rencang Farm",
@@ -248,7 +248,7 @@
   },
   "layout": {
     "version": 1,
-    "updatedAt": "2026-12-01T08:48:18.474Z",
+    "updatedAt": "2026-12-01T08:50:34.688Z",
     "updatedBy": "dashboard",
     "plots": [
       {
@@ -256,12 +256,12 @@
         "name": "Kolam A1",
         "shape": "lingkaran",
         "line": "ikan",
-        "status": "rencana",
+        "status": "aktif",
         "color": null,
         "verified": true,
         "width": 1,
         "depth": 1,
-        "height": 0.3,
+        "height": 1,
         "points": [
           {
             "x": 0.5,
@@ -290,12 +290,12 @@
         "name": "Kolam A2",
         "shape": "lingkaran",
         "line": "ikan",
-        "status": "rencana",
+        "status": "aktif",
         "color": null,
         "verified": true,
         "width": 1,
         "depth": 1,
-        "height": 0.3,
+        "height": 1,
         "points": [
           {
             "x": 0.46,
@@ -324,12 +324,12 @@
         "name": "Kandang A1",
         "shape": "kandang",
         "line": "ternak",
-        "status": "rencana",
+        "status": "aktif",
         "color": null,
         "verified": true,
         "width": 1.5,
         "depth": 0.5,
-        "height": 0.3,
+        "height": 0.5,
         "points": [
           {
             "x": 0.45,
@@ -348,7 +348,7 @@
             "z": 7.5
           }
         ],
-        "note": "",
+        "note": "Anak Ayam",
         "plan": "",
         "structure": "",
         "createdAt": "2026-12-01T08:33:38.013Z"
@@ -358,7 +358,7 @@
         "name": "Ubi A1",
         "shape": "petak",
         "line": "tanaman",
-        "status": "rencana",
+        "status": "aktif",
         "color": null,
         "verified": true,
         "width": 2,
@@ -488,6 +488,12 @@
     }
   ],
   "history": [
+    {
+      "taskId": "*",
+      "action": "layout_save:4",
+      "by": "dashboard",
+      "at": "2026-12-01T08:50:34.688Z"
+    },
     {
       "taskId": "*",
       "action": "layout_save:4",
