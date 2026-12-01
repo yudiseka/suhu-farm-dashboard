@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T08:31:51.710Z",
+  "updatedAt": "2026-12-01T08:35:40.242Z",
   "updatedBy": "dashboard",
   "farm": {
     "name": "Rencang Farm",
@@ -248,7 +248,7 @@
   },
   "layout": {
     "version": 1,
-    "updatedAt": "2026-12-01T08:31:51.709Z",
+    "updatedAt": "2026-12-01T08:35:40.242Z",
     "updatedBy": "dashboard",
     "plots": [
       {
@@ -318,6 +318,40 @@
         "plan": "",
         "structure": "",
         "createdAt": "2026-12-01T08:31:27.914Z"
+      },
+      {
+        "id": "plot-1796114018013-on9a",
+        "name": "Kandang A1",
+        "shape": "kandang",
+        "line": "ternak",
+        "status": "rencana",
+        "color": null,
+        "verified": true,
+        "width": 1.5,
+        "depth": 0.5,
+        "height": 0.3,
+        "points": [
+          {
+            "x": 0.45,
+            "z": 7
+          },
+          {
+            "x": 1.95,
+            "z": 7
+          },
+          {
+            "x": 1.95,
+            "z": 7.5
+          },
+          {
+            "x": 0.45,
+            "z": 7.5
+          }
+        ],
+        "note": "",
+        "plan": "",
+        "structure": "",
+        "createdAt": "2026-12-01T08:33:38.013Z"
       }
     ],
     "notes": "",
@@ -420,6 +454,12 @@
     }
   ],
   "history": [
+    {
+      "taskId": "*",
+      "action": "layout_save:3",
+      "by": "dashboard",
+      "at": "2026-12-01T08:35:40.242Z"
+    },
     {
       "taskId": "*",
       "action": "layout_save:2",
