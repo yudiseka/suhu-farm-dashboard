@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-24T06:21:57.040402+07:00",
-  "updatedBy": "hermes",
+  "updatedAt": "2026-12-01T07:52:31.663Z",
+  "updatedBy": "verifikasi",
   "farm": {
     "name": "Rencang Farm",
     "coords": {
@@ -246,6 +246,14 @@
       }
     ]
   },
+  "layout": {
+    "version": 1,
+    "updatedAt": null,
+    "updatedBy": "dashboard",
+    "plots": [],
+    "notes": "",
+    "source": "rencana_belum_diukur"
+  },
   "tasks": [
     {
       "id": "task-8",
@@ -343,6 +351,12 @@
     }
   ],
   "history": [
+    {
+      "taskId": "*",
+      "action": "offsets",
+      "by": "verifikasi",
+      "at": "2026-12-01T07:52:31.663Z"
+    },
     {
       "taskId": "*",
       "action": "replaced",
