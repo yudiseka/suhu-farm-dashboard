@@ -10,6 +10,13 @@ const TYPES = ['rutin', 'kondisional', 'sekali'];
 const PRIORITIES = ['Tinggi', 'Sedang', 'Rendah'];
 const RULES = ['manual', 'kandang_hot', 'kolam_warm', 'kolam_cold', 'ubi_hot_dry', 'ubi_hot_dry_no_rain', 'cloudy_rain', 'hujan', 'high_wind'];
 
+// Kunci edit aktif. Sumber kebenaran ada di kode ini agar bisa diganti
+// lewat commit + push tanpa bergantung pada env var lama di Vercel.
+const EDIT_KEY = 'yudiseka72416720';
+function activeKey() {
+  return EDIT_KEY || process.env.FARM_API_KEY || '';
+}
+
 function send(res, status, payload) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -21,7 +28,7 @@ function send(res, status, payload) {
 }
 
 function isAuthorized(req) {
-  const expected = process.env.FARM_API_KEY || '';
+  const expected = activeKey();
   if (!expected) return false;
   const given = String(req.headers['x-api-key'] || '');
   const a = Buffer.from(given);
@@ -33,7 +40,7 @@ function isAuthorized(req) {
 // Hanya mengembalikan kunci jika belum kedaluwarsa, jadi tautan yang bocor
 // sesudah lewat masa berlaku tidak berguna.
 function verifyClaim(claim) {
-  const expected = process.env.FARM_API_KEY || '';
+  const expected = activeKey();
   const parts = String(claim || '').split('.');
   if (!expected || parts.length !== 2) return false;
   const exp = Number(parts[0]);
@@ -107,7 +114,7 @@ module.exports = async function handler(req, res) {
       const claim = url.searchParams.get('claim');
       if (claim) {
         if (!verifyClaim(claim)) return send(res, 403, { ok: false, error: 'Link koneksi tidak valid atau sudah kedaluwarsa' });
-        return send(res, 200, { ok: true, key: process.env.FARM_API_KEY });
+        return send(res, 200, { ok: true, key: activeKey() });
       }
       const state = await readState();
       return send(res, 200, { ok: true, state });
@@ -115,7 +122,7 @@ module.exports = async function handler(req, res) {
 
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'Gunakan GET atau POST' });
 
-    if (!process.env.FARM_API_KEY) {
+    if (!activeKey()) {
       return send(res, 503, { ok: false, error: 'FARM_API_KEY belum diset di Vercel' });
     }
     if (!isAuthorized(req)) return send(res, 401, { ok: false, error: 'x-api-key salah atau kosong' });

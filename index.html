@@ -779,6 +779,9 @@
     //     localStorage hanya cache offline + kunci API.
     // =========================================================================
     const API_KEY_STORAGE = 'rencang_farm_api_key';
+    // Kunci edit aktif. Ditimpa ke localStorage saat halaman dibuka supaya
+    // kunci lama yang tersimpan di browser tidak lagi dipakai.
+    const EDIT_KEY = 'yudiseka72416720';
     const stateSync = { online: false, lastSync: null, dirty: false };
 
     function getApiKey() {
@@ -790,11 +793,9 @@
     }
 
     function ensureApiKey() {
-      let key = getApiKey();
-      if (key) return key;
-      key = (window.prompt('Kunci API dashboard (cukup sekali, disimpan di browser ini):', '') || '').trim();
-      if (key) setApiKey(key);
-      return key;
+      // Selalu pastikan kunci aktif yang dipakai (timpa kunci lama).
+      if (getApiKey() !== EDIT_KEY) setApiKey(EDIT_KEY);
+      return EDIT_KEY;
     }
 
     async function apiPost(payload) {
