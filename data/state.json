@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T08:35:40.242Z",
+  "updatedAt": "2026-12-01T08:46:03.937Z",
   "updatedBy": "dashboard",
   "farm": {
     "name": "Rencang Farm",
@@ -248,7 +248,7 @@
   },
   "layout": {
     "version": 1,
-    "updatedAt": "2026-12-01T08:35:40.242Z",
+    "updatedAt": "2026-12-01T08:46:03.937Z",
     "updatedBy": "dashboard",
     "plots": [
       {
@@ -454,6 +454,12 @@
     }
   ],
   "history": [
+    {
+      "taskId": "*",
+      "action": "layout_save:3",
+      "by": "dashboard",
+      "at": "2026-12-01T08:46:03.937Z"
+    },
     {
       "taskId": "*",
       "action": "layout_save:3",
