@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T08:54:11.416Z",
+  "updatedAt": "2026-12-01T08:54:42.667Z",
   "updatedBy": "dashboard",
   "farm": {
     "name": "Rencang Farm",
@@ -248,7 +248,7 @@
   },
   "layout": {
     "version": 1,
-    "updatedAt": "2026-12-01T08:54:11.416Z",
+    "updatedAt": "2026-12-01T08:54:42.667Z",
     "updatedBy": "dashboard",
     "plots": [
       {
@@ -392,9 +392,9 @@
         "name": "Ubi A2",
         "shape": "petak",
         "line": "tanaman",
-        "status": "rencana",
+        "status": "aktif",
         "color": null,
-        "verified": false,
+        "verified": true,
         "width": 1,
         "depth": 1,
         "height": 0.3,
@@ -522,6 +522,12 @@
     }
   ],
   "history": [
+    {
+      "taskId": "*",
+      "action": "layout_save:5",
+      "by": "dashboard",
+      "at": "2026-12-01T08:54:42.667Z"
+    },
     {
       "taskId": "*",
       "action": "layout_save:5",
