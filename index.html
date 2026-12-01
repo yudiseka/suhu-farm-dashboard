@@ -680,6 +680,17 @@
           <!-- Panel kanan: kanvas 3D -->
           <div class="lg:col-span-3 space-y-4">
             <div class="bg-white rounded-2xl p-3 shadow-card border border-white">
+              <!-- Toolbar navigasi kamera -->
+              <div class="flex flex-wrap items-center gap-2 mb-2 px-1">
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mr-1">Navigasi:</span>
+                <button onclick="Peta3D.setNavMode('rotate')" data-nav="rotate" class="peta-nav-btn bg-teal-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition" title="Klik kiri untuk memutar tampilan">↻ Putar</button>
+                <button onclick="Peta3D.setNavMode('pan')" data-nav="pan" class="peta-nav-btn bg-slate-100 text-slate-600 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition" title="Klik kiri untuk menggeser tampilan">✥ Geser</button>
+                <span class="w-px h-5 bg-slate-200 mx-1"></span>
+                <button onclick="Peta3D.zoomIn()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition" title="Perbesar">＋ Zoom In</button>
+                <button onclick="Peta3D.zoomOut()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition" title="Perkecil">－ Zoom Out</button>
+                <button onclick="Peta3D.resetView()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition" title="Kembali ke tampilan awal">⟲ Reset</button>
+                <span class="text-[10px] text-slate-400 ml-auto hidden sm:inline">Wheel = zoom • Kanan = geser • 2 jari = geser+zoom</span>
+              </div>
               <div id="peta3dCanvas" class="w-full h-[380px] sm:h-[480px] rounded-xl overflow-hidden bg-[#eaf6f7]"></div>
               <div id="petaStats" class="px-2 pt-3"></div>
             </div>
